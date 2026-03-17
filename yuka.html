@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yuka - Food Health Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .hero-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .score-excellent {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .score-good {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        .score-moderate {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .score-poor {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .scanner-animation {
+            animation: scan 2s ease-in-out infinite;
+        }
+        
+        @keyframes scan {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(100px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scanner-frame {
+            position: relative;
+            width: 80%;
+            height: 300px;
+            background: #000;
+            border-radius: 1rem;
+            overflow: hidden;
+            left:50px;
+        }
+        
+        .scanner-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.7) 100%);
+            z-index: 1;
+        }
+        
+        .scanner-frame::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 2px;
+            background: #667eea;
+            box-shadow: 0 0 10px 2px rgba(102, 126, 234, 0.7);
+            z-index: 2;
+            animation: scan 2s ease-in-out infinite;
+        }
+        
+        .scanner-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #667eea;
+            z-index: 3;
+        }
+        
+        .scanner-corner.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+        
+        .scanner-corner.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+        
+        .scanner-corner.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+        
+        .scanner-corner.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+        
+        .team-card {
+            transition: all 0.3s ease;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .blog-card {
+            transition: all 0.3s ease;
+        }
+        
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .app-feature {
+            transition: all 0.3s ease;
+        }
+        
+        .app-feature:hover {
+            transform: scale(1.05);
+        }
+        
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* Hero Section Styles */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('bg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+        }
+        
+        .floating-icon {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .floating-icon:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .floating-icon:nth-child(2) {
+            top: 60%;
+            left: 5%;
+            animation-delay: 2s;
+        }
+        
+        .floating-icon:nth-child(3) {
+            top: 40%;
+            right: 10%;
+            animation-delay: 4s;
+        }
+        
+        .floating-icon:nth-child(4) {
+            top: 70%;
+            right: 5%;
+            animation-delay: 1s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hero-phone {
+            position: absolute;
+            right: 10%;
+            bottom: -50px;
+            width: 300px;
+            height: 600px;
+            background: #000;
+            border-radius: 40px;
+            padding: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transform: rotate(5deg);
+        }
+        
+        .hero-phone-screen {
+            width: 100%;
+            height: 100%;
+            background-image: url('phonenew.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .hero-phone {
+                display: none;
+            }
+        }
+        
+        /* Login Modal Styles */
+        .login-modal {
+            backdrop-filter: blur(5px);
+        }
+        
+        .social-login-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .social-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .user-dropdown {
+            transition: all 0.3s ease;
+        }
+        
+        .user-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-leaf text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Yuka</h1>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="text-gray-600 hover:text-purple-600 transition">Home</a>
+                    <a href="#scanner" class="text-gray-600 hover:text-purple-600 transition">Scanner</a>
+                    <a href="#application" class="text-gray-600 hover:text-purple-600 transition">Application</a>
+                    <a href="#team" class="text-gray-600 hover:text-purple-600 transition">Team</a>
+                    <a href="#blog" class="text-gray-600 hover:text-purple-600 transition">Blog</a>
+                    <a href="#contact" class="text-gray-600 hover:text-purple-600 transition">Contact</a>
+                </nav>
+                
+                <!-- User Authentication -->
+                <div class="flex items-center space-x-4">
+                    <!-- Login Button (shown when not logged in) -->
+                    <button id="loginBtn" onclick="openLoginModal()" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                    </button>
+                    
+                    <!-- User Profile Dropdown (shown when logged in) -->
+                    <div id="userProfile" class="hidden user-dropdown relative">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <img id="userAvatar" src="https://picsum.photos/seed/user-avatar/40/40" alt="User" class="w-10 h-10 rounded-full">
+                            <span id="userName" class="text-gray-700 font-medium">John Doe</span>
+                            <i class="fas fa-chevron-down text-gray-500"></i>
+                        </button>
+                        <div class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                <i class="fas fa-user mr-2"></i>My Profile
+                            </a>
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                <i class="fas fa-history mr-2"></i>Scan History
+                            </a>
+                            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                <i class="fas fa-cog mr-2"></i>Settings
+                            </a>
+                            <hr class="my-2">
+                            <button onclick="logout()" class="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="md:hidden text-gray-600" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden">
+        <div class="bg-white w-64 h-full p-6">
+            <button onclick="toggleMobileMenu()" class="mb-6">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+            <nav class="space-y-4">
+                <a href="#home" class="block text-gray-600 hover:text-purple-600 transition">Home</a>
+                <a href="#scanner" class="block text-gray-600 hover:text-purple-600 transition">Scanner</a>
+                <a href="#application" class="block text-gray-600 hover:text-purple-600 transition">Application</a>
+                <a href="#team" class="block text-gray-600 hover:text-purple-600 transition">Team</a>
+                <a href="#blog" class="block text-gray-600 hover:text-purple-600 transition">Blog</a>
+                <a href="#contact" class="block text-gray-600 hover:text-purple-600 transition">Contact</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden login-modal flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full fade-in">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Welcome Back</h2>
+                    <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" id="loginEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="your@email.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="••••••••" required>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2">
+                            <span class="text-sm text-gray-600">Remember me</span>
+                        </label>
+                        <a href="#" onclick="showForgotPassword()" class="text-sm text-purple-600 hover:text-purple-700">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        Sign In
+                    </button>
+                </form>
+                
+                <div class="mt-6">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 grid grid-cols-3 gap-3">
+                        <button class="social-login-btn flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            <i class="fab fa-google text-red-500"></i>
+                        </button>
+                        <button class="social-login-btn flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            <i class="fab fa-facebook-f text-blue-600"></i>
+                        </button>
+                        <button class="social-login-btn flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                            <i class="fab fa-apple text-gray-800"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <p class="mt-6 text-center text-sm text-gray-600">
+                    Don't have an account? <a href="#" onclick="showSignup()" class="text-purple-600 font-semibold hover:text-purple-700">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden login-modal flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full fade-in">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Create Account</h2>
+                    <button onclick="closeSignupModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form id="signupForm" class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="signupName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="John Doe" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" id="signupEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="your@email.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="signupPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="••••••••" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="••••••••" required>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="agreeTerms" class="mr-2" required>
+                        <label for="agreeTerms" class="text-sm text-gray-600">I agree to the <a href="#" class="text-purple-600">Terms and Conditions</a></label>
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        Sign Up
+                    </button>
+                </form>
+                
+                <p class="mt-6 text-center text-sm text-gray-600">
+                    Already have an account? <a href="#" onclick="showLogin()" class="text-purple-600 font-semibold hover:text-purple-700">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden login-modal flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full fade-in">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Reset Password</h2>
+                    <button onclick="closeForgotPasswordModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <p class="text-gray-600 mb-6">Enter your email address and we'll send you a link to reset your password.</p>
+                
+                <form id="forgotPasswordForm" class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" id="forgotEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="your@email.com" required>
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        Send Reset Link
+                    </button>
+                </form>
+                
+                <p class="mt-6 text-center text-sm text-gray-600">
+                    Remember your password? <a href="#" onclick="showLogin()" class="text-purple-600 font-semibold hover:text-purple-700">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="fixed top-20 right-4 z-50"></div>
+
+    <!-- New Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay hero-pattern"></div>
+        
+        <!-- Floating Icons -->
+        <i class="fas fa-apple-alt floating-icon text-6xl text-white"></i>
+        <i class="fas fa-carrot floating-icon text-6xl text-white"></i>
+        <i class="fas fa-bread-slice floating-icon text-6xl text-white"></i>
+        <i class="fas fa-fish floating-icon text-6xl text-white"></i>
+        
+        <div class="container mx-auto px-4">
+            <div class="hero-content">
+                <div class="max-w-3xl">
+                    <span class="hero-badge text-white">Trusted by 74M+ Users</span>
+                    <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+                        Scan. Analyze. <span class="text-yellow-300">Choose Better.</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-white mb-8 opacity-90">
+                        Make informed food choices in seconds. Know what's really in your food before you buy.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 mb-12">
+                        <a href="#" class="bg-black text-white px-8 py-4 rounded-lg font-semibold hover:bg-gray-800 transition flex items-center justify-center shadow-lg">
+                            <i class="fab fa-apple mr-2"></i>Download on App Store
+                        </a>
+                        <a href="#" class="bg-black text-white px-8 py-4 rounded-lg font-semibold hover:bg-gray-800 transition flex items-center justify-center shadow-lg">
+                            <i class="fab fa-google-play mr-2"></i>Get it on Google Play
+                        </a>
+                    </div>
+                    
+                    <!-- Features -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-6">
+                            <i class="fas fa-barcode text-3xl text-yellow-300 mb-3"></i>
+                            <h3 class="text-white font-semibold mb-2">Instant Scanning</h3>
+                            <p class="text-white opacity-80 text-sm">Scan any food product barcode in seconds</p>
+                        </div>
+                        <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-6">
+                            <i class="fas fa-shield-alt text-3xl text-yellow-300 mb-3"></i>
+                            <h3 class="text-white font-semibold mb-2">Health Analysis</h3>
+                            <p class="text-white opacity-80 text-sm">Get detailed nutritional breakdowns</p>
+                        </div>
+                        <div class="bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-xl p-6">
+                            <i class="fas fa-exchange-alt text-3xl text-yellow-300 mb-3"></i>
+                            <h3 class="text-white font-semibold mb-2">Better Choices</h3>
+                            <p class="text-white opacity-80 text-sm">Discover healthier alternatives</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Phone -->
+        <div class="hero-phone">
+            <div class="hero-phone-screen"></div>
+        </div>
+    </section>
+
+    <!-- Yuka Analysis Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-12">Yuka Analysis</h2>
+                
+                <div class="bg-gray-50 rounded-2xl p-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3">
+                            <img src="cerel.jpg" alt="Cereal Honey Nut" class="w-full h-64 object-cover rounded-lg shadow-md">
+                        </div>
+                        <div class="md:w-2/3">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-2xl font-bold">Cereal Honey Nut</h3>
+                                    <p class="text-gray-600">Breakfast Cereals Inc.</p>
+                                </div>
+                                <div class="score-poor text-white px-4 py-2 rounded-full text-lg font-bold">
+                                    8/100
+                                </div>
+                            </div>
+                            <p class="text-red-600 font-semibold mb-4">This product has poor nutritional quality</p>
+                            
+                            <div class="mb-6">
+                                <h4 class="font-semibold text-red-600 mb-2">Negatives</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">Additives</span>
+                                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">High Sugar</span>
+                                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">High Fat</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-green-600 mb-2">Positives</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Fiber</span>
+                                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Protein</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Scanner Section -->
+    <section id="scanner" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Product Scanner</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Scan any food product to get detailed nutritional analysis</p>
+            
+            <div class="max-w-2xl mx-auto">
+                <div class="scanner-frame mb-8">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzWKK8cMk2YZFwJuph7vg061Qk8OD8EjZCkw&s" alt="Scanner Interface" class="w-full h-full object-cover opacity-30">
+                    <div class="scanner-corner top-left"></div>
+                    <div class="scanner-corner top-right"></div>
+                    <div class="scanner-corner bottom-left"></div>
+                    <div class="scanner-corner bottom-right"></div>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <p class="text-gray-600 mb-6">Point camera at product barcode</p>
+                    <button onclick="showBarcodeInput()" class="bg-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                        <i class="fas fa-camera mr-2"></i>Scan Product
+                    </button>
+                </div>
+
+                <!-- Barcode Input (Hidden by default) -->
+                <div id="barcodeInput" class="hidden mb-8">
+                    <div class="flex gap-4">
+                        <input type="text" id="barcodeField" placeholder="Enter barcode number" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600">
+                        <button onclick="scanBarcode()" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition">
+                            <i class="fas fa-search mr-2"></i>Scan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advanced Product Analysis Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Advanced Product Analysis</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Our scanner provides comprehensive nutritional information to help you make informed decisions about the food you eat.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-database text-purple-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Extensive Database</h3>
+                    <p class="text-gray-600">Access our database of over 1.5 million food products with detailed nutritional information.</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-pie text-purple-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Nutritional Breakdown</h3>
+                    <p class="text-gray-600">Get detailed analysis of fat, sugar, salt, and other nutritional components.</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-exclamation-triangle text-purple-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Additive Alerts</h3>
+                    <p class="text-gray-600">Identify potentially harmful additives and preservatives in food products.</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-heartbeat text-purple-600 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Health Impact</h3>
+                    <p class="text-gray-600">Understand how each product affects your health with our color-coded rating system.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How Yuka Works Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">How Yuka Works</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Our app helps you make informed decisions about the food you eat</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl p-8 shadow-lg">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-barcode text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4 text-center">Scan Products</h3>
+                    <p class="text-gray-600 text-center">Simply scan the barcode of any food product to get instant analysis of its nutritional quality and additives.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-8 shadow-lg">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-star text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4 text-center">Health Score</h3>
+                    <p class="text-gray-600 text-center">Each product receives a score from 0 to 100 based on its nutritional quality, presence of additives, and other factors.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-8 shadow-lg">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-exchange-alt text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4 text-center">Better Alternatives</h3>
+                    <p class="text-gray-600 text-center">Yuka recommends healthier alternatives to products with poor nutritional quality or concerning additives.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Application Section -->
+    <section id="application" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Download Yuka App</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Get the Yuka app on your smartphone and start making healthier food choices today</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                <div>
+                    <div class="bg-gray-50 rounded-2xl p-8 mb-8">
+                        <h3 class="text-2xl font-semibold mb-6">App Features</h3>
+                        <div class="space-y-6">
+                            <div class="app-feature flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-mobile-alt text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Instant Scanning</h4>
+                                    <p class="text-gray-600">Scan barcodes in seconds and get immediate health analysis</p>
+                                </div>
+                            </div>
+                            
+                            <div class="app-feature flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-history text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Scan History</h4>
+                                    <p class="text-gray-600">Keep track of all your scanned products and their health scores</p>
+                                </div>
+                            </div>
+                            
+                            <div class="app-feature flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-bell text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Personalized Alerts</h4>
+                                    <p class="text-gray-600">Get notified about products that match your dietary preferences</p>
+                                </div>
+                            </div>
+                            
+                            <div class="app-feature flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Health Tracking</h4>
+                                    <p class="text-gray-600">Monitor your food choices and improve your eating habits over time</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl p-8 text-white">
+                        <h3 class="text-2xl font-semibold mb-6">Available Now</h3>
+                        <p class="mb-8 opacity-90">Join millions of users who are already making healthier food choices with Yuka.</p>
+                        
+                        <div class="space-y-4">
+                            <a href="#" class="bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800 transition flex items-center justify-center">
+                                <i class="fab fa-apple mr-2"></i>Download on App Store
+                            </a>
+                            <a href="#" class="bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800 transition flex items-center justify-center">
+                                <i class="fab fa-google-play mr-2"></i>Get it on Google Play
+                            </a>
+                        </div>
+                        
+                        <div class="mt-8 pt-8 border-t border-white border-opacity-20">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm opacity-75">App Rating</p>
+                                    <div class="flex items-center mt-1">
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                        <i class="fas fa-star text-yellow-400"></i>
+                                        <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                        <span class="ml-2">4.7/5</span>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm opacity-75">Downloads</p>
+                                    <p class="text-2xl font-bold">10M+</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Meet Our Team</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">The passionate individuals behind Yuka who are dedicated to making healthy eating accessible to everyone</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="team-card bg-white rounded-xl overflow-hidden shadow-lg text-center">
+                    <img src="meet1.jpg" alt="Emily Johnson" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-1">Emily Johnson</h3>
+                        <p class="text-purple-600 mb-4">CEO & Founder</p>
+                        <p class="text-gray-600 text-sm">Nutritionist with 15+ years of experience in food science</p>
+                        <div class="flex justify-center space-x-4 mt-4">
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-linkedin text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="team-card bg-white rounded-xl overflow-hidden shadow-lg text-center">
+                    <img src="meet2.jpg" alt="Michael Chen" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-1">Michael Chen</h3>
+                        <p class="text-purple-600 mb-4">CTO</p>
+                        <p class="text-gray-600 text-sm">Tech innovator focused on health and wellness applications</p>
+                        <div class="flex justify-center space-x-4 mt-4">
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-linkedin text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-github text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="team-card bg-white rounded-xl overflow-hidden shadow-lg text-center">
+                    <img src="meet3.jpg" alt="Sarah Williams" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-1">Sarah Williams</h3>
+                        <p class="text-purple-600 mb-4">Head of Nutrition</p>
+                        <p class="text-gray-600 text-sm">Registered dietitian passionate about food education</p>
+                        <div class="flex justify-center space-x-4 mt-4">
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-linkedin text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="team-card bg-white rounded-xl overflow-hidden shadow-lg text-center">
+                    <img src="meet4.jpg" alt="David Martinez" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-1">David Martinez</h3>
+                        <p class="text-purple-600 mb-4">Lead Developer</p>
+                        <p class="text-gray-600 text-sm">Full-stack developer with expertise in mobile applications</p>
+                        <div class="flex justify-center space-x-4 mt-4">
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-linkedin text-xl"></i>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-purple-600 transition">
+                                <i class="fab fa-github text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <section id="blog" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Latest from Our Blog</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Stay updated with the latest news, tips, and insights about healthy eating and nutrition</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="blog-card bg-white rounded-xl overflow-hidden shadow-lg">
+                    <img src="https://picsum.photos/seed/food-labels-reading-guide/400/250" alt="Food Labels Guide" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar mr-2"></i>
+                            <span>March 15, 2024</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Understanding Food Labels: A Complete Guide</h3>
+                        <p class="text-gray-600 mb-4">Learn how to read and understand food labels to make informed choices about what you eat...</p>
+                        <a href="#" class="text-purple-600 font-semibold hover:text-purple-700 transition">
+                            Read More <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="blog-card bg-white rounded-xl overflow-hidden shadow-lg">
+                    <img src="https://picsum.photos/seed/healthy-work-snacks/400/250" alt="Healthy Snacks" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar mr-2"></i>
+                            <span>March 10, 2024</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">10 Healthy Snacks You Can Take to Work</h3>
+                        <p class="text-gray-600 mb-4">Discover nutritious and delicious snack options that will keep you energized throughout the workday...</p>
+                        <a href="#" class="text-purple-600 font-semibold hover:text-purple-700 transition">
+                            Read More <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="blog-card bg-white rounded-xl overflow-hidden shadow-lg">
+                    <img src="https://picsum.photos/seed/sugar-truth-education/400/250" alt="Sugar Truth" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="far fa-calendar mr-2"></i>
+                            <span>March 5, 2024</span>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">The Truth About Sugar: What You Need to Know</h3>
+                        <p class="text-gray-600 mb-4">Uncover the hidden sugars in everyday foods and learn how to reduce your sugar intake...</p>
+                        <a href="#" class="text-purple-600 font-semibold hover:text-purple-700 transition">
+                            Read More <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="bg-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                    View All Articles <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Get in Touch</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Have questions or feedback? We'd love to hear from you</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                <div>
+                    <div class="bg-white rounded-xl p-8 shadow-lg">
+                        <h3 class="text-2xl font-semibold mb-6">Send us a Message</h3>
+                        <form class="contact-form space-y-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Name</label>
+                                <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg" placeholder="Your name">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Email</label>
+                                <input type="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg" placeholder="your@email.com">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Subject</label>
+                                <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg" placeholder="How can we help?">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Message</label>
+                                <textarea rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg" placeholder="Your message..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-xl p-8 shadow-lg mb-8">
+                        <h3 class="text-2xl font-semibold mb-6">Contact Information</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Address</h4>
+                                    <p class="text-gray-600">123 Health St, San Francisco, CA 94105</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-phone text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Phone</h4>
+                                    <p class="text-gray-600">+1 (555) 123-4567</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-envelope text-purple-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-1">Email</h4>
+                                    <p class="text-gray-600">contact@yuka.io</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-purple-600 to-indigo-600 rounded-xl p-8 text-white">
+                        <h3 class="text-2xl font-semibold mb-4">Follow Us</h3>
+                        <p class="mb-6 opacity-90">Stay connected with us on social media for the latest updates and health tips</p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center hover:bg-opacity-30 transition">
+                                <i class="fab fa-linkedin-in text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Example Product Analyses Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Example Product Analyses</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Click on any product to see its detailed health analysis</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Product 1 -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer" onclick="showProductDetails('cereal-honey-nut')">
+                    <img src="cerel.jpg" alt="Cereal Honey Nut" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Cereal Honey Nut</h3>
+                        <p class="text-gray-600 text-sm mb-4">Breakfast Cereals Inc.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-poor text-white px-3 py-1 rounded-full text-sm font-medium">
+                                8/100
+                            </div>
+                            <span class="text-sm text-red-600 font-medium">Poor</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">High Sugar</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Additives</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer" onclick="showProductDetails('greek-yogurt')">
+                    <img src="download (2).jpg"alt="Greek Yogurt" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Greek Yogurt</h3>
+                        <p class="text-gray-600 text-sm mb-4">Dairy Fresh</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-excellent text-white px-3 py-1 rounded-full text-sm font-medium">
+                                95/100
+                            </div>
+                            <span class="text-sm text-green-600 font-medium">Excellent</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">High Protein</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">No Additives</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer" onclick="showProductDetails('soda-drink')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2L1C-RETarUGH_o7uc08qagA9HpgekMR-UA&s" alt="Soda Drink" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Soda Drink</h3>
+                        <p class="text-gray-600 text-sm mb-4">Fizz Co</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-poor text-white px-3 py-1 rounded-full text-sm font-medium">
+                                5/100
+                            </div>
+                            <span class="text-sm text-red-600 font-medium">Poor</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Very High Sugar</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Artificial</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer" onclick="showProductDetails('whole-grain-bread')">
+                    <img src="bread.jpg" alt="Whole Grain Bread" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Whole Grain Bread</h3>
+                        <p class="text-gray-600 text-sm mb-4">Healthy Bakes</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-good text-white px-3 py-1 rounded-full text-sm font-medium">
+                                75/100
+                            </div>
+                            <span class="text-sm text-blue-600 font-medium">Good</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">High Fiber</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Low Sugar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+  
+
+                        
+       <!-- Side-wise Product Analyses Section -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-4">Product Health Analysis</h2>
+        <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Scroll horizontally to explore product health ratings</p>
+        
+        <!-- Horizontal Scroll Container -->
+        <div class="overflow-x-auto pb-6">
+            <div class="flex space-x-6" style="width: max-content;">
+                
+                <!-- Product 1: Fresh Berries -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('fresh-berries')">
+                    <img src="https://images.unsplash.com/photo-1498557850523-fd3d118b962e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Fresh Berries" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Mixed Fresh Berries</h3>
+                        <p class="text-gray-600 text-sm mb-4">Berry Fresh Farms</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-excellent bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                96/100
+                            </div>
+                            <span class="text-sm text-green-600 font-medium">Excellent</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Organic</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">High Antioxidants</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Natural</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2: Protein Bar -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('protein-bar')">
+                    <img src="protein.jpg" alt="Protein Bar" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Chocolate Protein Bar</h3>
+                        <p class="text-gray-600 text-sm mb-4">FitFuel</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-medium bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                60/100
+                            </div>
+                            <span class="text-sm text-yellow-600 font-medium">Medium</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">High Protein</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Added Sugar</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Processed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3: Instant Noodles -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('instant-noodles')">
+                    <img src="nood.jpg" alt="Instant Noodles" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Chicken Flavor Noodles</h3>
+                        <p class="text-gray-600 text-sm mb-4">QuickMeal</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-poor bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                15/100
+                            </div>
+                            <span class="text-sm text-red-600 font-medium">Poor</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">High Sodium</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Preservatives</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">MSG</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 4: Avocado Oil -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('avocado-oil')">
+                    <img src="oil.jpg" alt="Avocado Oil" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Pure Avocado Oil</h3>
+                        <p class="text-gray-600 text-sm mb-4">Nature's Oil</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-excellent bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                88/100
+                            </div>
+                            <span class="text-sm text-green-600 font-medium">Excellent</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Healthy Fats</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Cold Pressed</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Unrefined</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 5: Canned Soup -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('canned-soup')">
+                    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Canned Soup" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Tomato Soup</h3>
+                        <p class="text-gray-600 text-sm mb-4">SoupCo</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-poor bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                25/100
+                            </div>
+                            <span class="text-sm text-red-600 font-medium">Poor</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">High Sodium</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Added Sugar</span>
+                                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">Preservatives</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 6: Raw Honey -->
+                <div class="product-card bg-gray-50 rounded-xl overflow-hidden shadow-lg cursor-pointer w-64 flex-shrink-0" onclick="showProductDetails('raw-honey')">
+                    <img src="hony.jpg" alt="Raw Honey" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Raw Wildflower Honey</h3>
+                        <p class="text-gray-600 text-sm mb-4">Beekeepers Co.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="score-good bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                75/100
+                            </div>
+                            <span class="text-sm text-blue-600 font-medium">Good</span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Natural</span>
+                                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Unprocessed</span>
+                                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">High Sugar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="text-center mt-4">
+            <span class="text-gray-500 text-sm">← Scroll horizontally to see more products →</span>
+        </div>
+    </div>
+</section>          
+
+        
+    </section>    
+
+    <!-- Healthier Alternatives Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Healthier Alternatives</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Yuka helps you find better options for products with poor nutritional quality</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Alternative 1 -->
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/3">
+                            <img src="cerel.jpg" alt="Cereal Honey Nut" class="w-full h-48 object-cover rounded-lg">
+                            <div class="mt-4 text-center">
+                                <div class="score-poor text-white px-3 py-1 rounded-full text-sm font-medium inline-block">
+                                    8/100
+                                </div>
+                                <p class="text-red-600 font-medium mt-2">Poor</p>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <h3 class="text-xl font-semibold mb-2">Cereal Honey Nut</h3>
+                            <p class="text-gray-600 mb-4">Breakfast Cereals Inc.</p>
+                            <div class="flex items-center text-gray-500 mb-4">
+                                <i class="fas fa-arrow-right text-purple-600 mr-2"></i>
+                                <span>Healthier Alternative</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/3">
+                            <img src="oat.jpg" alt="Organic Oatmeal" class="w-full h-48 object-cover rounded-lg">
+                            <div class="mt-4 text-center">
+                                <div class="score-excellent text-white px-3 py-1 rounded-full text-sm font-medium inline-block">
+                                    92/100
+                                </div>
+                                <p class="text-green-600 font-medium mt-2">Excellent</p>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <h3 class="text-xl font-semibold mb-2">Organic Oatmeal</h3>
+                            <p class="text-gray-600 mb-4">Nature's Best</p>
+                            <div class="flex items-center text-gray-500">
+                                <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                                <span>High in fiber, no additives</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alternative 2 -->
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/3">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2L1C-RETarUGH_o7uc08qagA9HpgekMR-UA&s" alt="Soda Drink" class="w-full h-48 object-cover rounded-lg">
+                            <div class="mt-4 text-center">
+                                <div class="score-poor text-white px-3 py-1 rounded-full text-sm font-medium inline-block">
+                                    5/100
+                                </div>
+                                <p class="text-red-600 font-medium mt-2">Poor</p>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <h3 class="text-xl font-semibold mb-2">Soda Drink</h3>
+                            <p class="text-gray-600 mb-4">Fizz Co</p>
+                            <div class="flex items-center text-gray-500 mb-4">
+                                <i class="fas fa-arrow-right text-purple-600 mr-2"></i>
+                                <span>Healthier Alternative</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="md:w-1/3">
+                            <img src="water.jpg" alt="Sparkling Water" class="w-full h-48 object-cover rounded-lg">
+                            <div class="mt-4 text-center">
+                                <div class="score-excellent text-white px-3 py-1 rounded-full text-sm font-medium inline-block">
+                                    100/100
+                                </div>
+                                <p class="text-green-600 font-medium mt-2">Excellent</p>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <h3 class="text-xl font-semibold mb-2">Sparkling Water</h3>
+                            <p class="text-gray-600 mb-4">Pure Aqua</p>
+                            <div class="flex items-center text-gray-500">
+                                <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                                <span>Zero calories, no sugar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Impact Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Our Impact</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Thanks to Yuka, millions of people are making healthier choices</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2">74M+</div>
+                    <p class="text-gray-600">Active Users</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2">95%</div>
+                    <p class="text-gray-600">Users Eating Healthier</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2">1.5B+</div>
+                    <p class="text-gray-600">Products Scanned</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-purple-600 mb-2">4.7/5</div>
+                    <p class="text-gray-600">App Rating</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Yuka in the Press Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Yuka in the Press</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Featured in major media outlets worldwide</p>
+            
+            <div class="flex flex-wrap justify-center items-center gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-gray-800">TODAY</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-gray-800">The Wall Street Journal</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-gray-800">The New York Times</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-gray-800">The Times</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What Our Users Say Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">What Our Users Say</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Join millions of people making healthier choices with Yuka</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-gray-50 rounded-xl p-8">
+                    <p class="text-gray-700 mb-6">"Yuka has completely changed the way I shop for groceries. I now make much healthier choices for my family, and I feel more confident about the food I'm buying."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/seed/sarah-johnson-user/100/100" alt="Sarah Johnson" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-semibold">Sarah Johnson</p>
+                            <p class="text-gray-600 text-sm">Yuka user for 2 years</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 rounded-xl p-8">
+                    <p class="text-gray-700 mb-6">"As someone with dietary restrictions, Yuka has been a lifesaver. I can quickly check if products contain allergens or additives I need to avoid."</p>
+                    <div class="flex items-center">
+                        <img src="https://picsum.photos/seed/michael-chen-user/100/100" alt="Michael Chen" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-semibold">Michael Chen</p>
+                            <p class="text-gray-600 text-sm">Yuka user for 1 year</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Yuka Section -->
+    <section id="about" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-6">About Yuka</h2>
+                <p class="text-gray-600 text-lg">Yuka helps you understand the impact of food products on your health by analyzing their nutritional quality and additives.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-leaf text-white text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">Yuka</h3>
+                    </div>
+                    <p class="text-gray-400">Making healthy food choices simple and accessible for everyone.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Navigation</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-white transition">Home</a></li>
+                        <li><a href="#scanner" class="hover:text-white transition">Scanner</a></li>
+                        <li><a href="#application" class="hover:text-white transition">Application</a></li>
+                        <li><a href="#team" class="hover:text-white transition">Team</a></li>
+                        <li><a href="#blog" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#contact" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Product Database</a></li>
+                        <li><a href="#" class="hover:text-white transition">Health Articles</a></li>
+                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition">Support</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="mailto:contact@yuka.io" class="hover:text-white transition">contact@yuka.io</a></li>
+                        <li><a href="tel:+15551234567" class="hover:text-white transition">+1 (555) 123-4567</a></li>
+                        <li>123 Health St, San Francisco, CA</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2023 Yuka. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Details Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto fade-in">
+            <div id="modalContent" class="p-8">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product database
+        const products = {
+            'coca-cola': {
+                name: 'Coca-Cola',
+                score: 15,
+                category: 'Beverages',
+                image: 'https://picsum.photos/seed/coca-cola-can/400/300',
+                description: 'Classic carbonated soft drink',
+                ingredients: ['Carbonated water', 'Sugar', 'Caramel color', 'Phosphoric acid', 'Natural flavors', 'Caffeine'],
+                nutrition: {
+                    calories: 139,
+                    sugar: 39,
+                    fat: 0,
+                    sodium: 33,
+                    protein: 0
+                },
+                additives: ['E150d', 'E338'],
+                alternatives: [
+                    { name: 'Sparkling Water', score: 95 },
+                    { name: 'Green Tea', score: 92 },
+                    { name: 'Kombucha', score: 78 }
+                ],
+                pros: ['Refreshing taste', 'Widely available'],
+                cons: ['High sugar content', 'Empty calories', 'Artificial additives']
+            },
+            'greek-yogurt': {
+                name: 'Greek Yogurt',
+                score: 95,
+                category: 'Dairy',
+                image: 'https://picsum.photos/seed/greek-yogurt-healthy/400/300',
+                description: 'Natural Greek yogurt, high in protein',
+                ingredients: ['Milk', 'Live active cultures'],
+                nutrition: {
+                    calories: 100,
+                    sugar: 6,
+                    fat: 0,
+                    sodium: 60,
+                    protein: 17
+                },
+                additives: [],
+                alternatives: [
+                    { name: 'Skyr', score: 94 },
+                    { name: 'Regular Yogurt', score: 85 },
+                    { name: 'Cottage Cheese', score: 88 }
+                ],
+                pros: ['High protein', 'Probiotics', 'Low sugar', 'Calcium rich'],
+                cons: ['Higher cost', 'May contain lactose']
+            },
+            'granola': {
+                name: 'Organic Granola',
+                score: 78,
+                category: 'Breakfast',
+                image: 'https://picsum.photos/seed/organic-granola-mix/400/300',
+                description: 'Whole grain oats with nuts and seeds',
+                ingredients: ['Whole grain oats', 'Almonds', 'Honey', 'Sunflower seeds', 'Pumpkin seeds', 'Coconut oil'],
+                nutrition: {
+                    calories: 453,
+                    sugar: 12,
+                    fat: 21,
+                    sodium: 15,
+                    protein: 12
+                },
+                additives: [],
+                alternatives: [
+                    { name: 'Muesli', score: 85 },
+                    { name: 'Oatmeal', score: 90 },
+                    { name: 'Overnight Oats', score: 88 }
+                ],
+                pros: ['Whole grains', 'Healthy fats', 'Fiber rich', 'No artificial additives'],
+                cons: ['High calorie density', 'Contains added sugar']
+            },
+            'chips': {
+                name: 'Potato Chips',
+                score: 22,
+                category: 'Snacks',
+                image: 'https://picsum.photos/seed/potato-chips-bag/400/300',
+                description: 'Crispy potato chips with sea salt',
+                ingredients: ['Potatoes', 'Vegetable oil', 'Salt'],
+                nutrition: {
+                    calories: 536,
+                    sugar: 0.4,
+                    fat: 35,
+                    sodium: 640,
+                    protein: 7
+                },
+                additives: [],
+                alternatives: [
+                    { name: 'Kale Chips', score: 85 },
+                    { name: 'Roasted Chickpeas', score: 82 },
+                    { name: 'Rice Cakes', score: 75 }
+                ],
+                pros: ['Satisfying crunch', 'Simple ingredients'],
+                cons: ['High in fat', 'High sodium', 'Low nutritional value', 'Acrylamide formation']
+            },
+            'green-tea': {
+                name: 'Green Tea',
+                score: 95,
+                category: 'Beverages',
+                image: 'https://picsum.photos/seed/green-tea-leaves/400/300',
+                description: 'Organic green tea bags, antioxidant rich',
+                ingredients: ['Organic green tea leaves'],
+                nutrition: {
+                    calories: 2,
+                    sugar: 0,
+                    fat: 0,
+                    sodium: 3,
+                    protein: 0.2
+                },
+                additives: [],
+                alternatives: [
+                    { name: 'White Tea', score: 94 },
+                    { name: 'Herbal Tea', score: 90 },
+                    { name: 'Matcha', score: 93 }
+                ],
+                pros: ['Rich in antioxidants', 'Zero calories', 'May boost metabolism', 'Promotes relaxation'],
+                cons: ['Contains caffeine', 'Bitter taste for some']
+            },
+            'protein-bar': {
+                name: 'Protein Bar',
+                score: 65,
+                category: 'Snacks',
+                image: 'https://picsum.photos/seed/protein-bar-chocolate/400/300',
+                description: 'High protein energy bar with chocolate',
+                ingredients: ['Whey protein', 'Oats', 'Chocolate coating', 'Almonds', 'Honey', 'Natural flavors'],
+                nutrition: {
+                    calories: 250,
+                    sugar: 15,
+                    fat: 9,
+                    sodium: 150,
+                    protein: 20
+                },
+                additives: ['E422', 'E476'],
+                alternatives: [
+                    { name: 'Protein Shake', score: 80 },
+                    { name: 'Hard Boiled Eggs', score: 90 },
+                    { name: 'Greek Yogurt', score: 92 }
+                ],
+                pros: ['High protein', 'Convenient', 'Good for post-workout'],
+                cons: ['Added sugars', 'Artificial ingredients', 'Highly processed']
+            },
+            'oreo': {
+                name: 'Oreo Cookies',
+                score: 25,
+                category: 'Snacks',
+                image: 'https://picsum.photos/seed/oreo-cookies-package/400/300',
+                description: 'Classic chocolate sandwich cookies',
+                ingredients: ['Sugar', 'Wheat flour', 'Vegetable oil', 'Cocoa', 'High fructose corn syrup', 'Leavening', 'Salt'],
+                nutrition: {
+                    calories: 160,
+                    sugar: 14,
+                    fat: 7,
+                    sodium: 135,
+                    protein: 1
+                },
+                additives: ['E500', 'E322', 'E475'],
+                alternatives: [
+                    { name: 'Dark Chocolate', score: 75 },
+                    { name: 'Fruit', score: 95 },
+                    { name: 'Homemade Cookies', score: 70 }
+                ],
+                pros: ['Tasty', 'Convenient', 'Familiar flavor'],
+                cons: ['High sugar', 'Processed ingredients', 'Low nutritional value']
+            },
+            'almond-milk': {
+                name: 'Almond Milk',
+                score: 85,
+                category: 'Dairy Alternatives',
+                image: 'https://picsum.photos/seed/almond-milk-carton/400/300',
+                description: 'Unsweetened almond milk beverage',
+                ingredients: ['Filtered water', 'Almonds', 'Calcium carbonate', 'Sea salt', 'Natural vitamins'],
+                nutrition: {
+                    calories: 30,
+                    sugar: 0,
+                    fat: 2.5,
+                    sodium: 150,
+                    protein: 1
+                },
+                additives: ['E170'],
+                alternatives: [
+                    { name: 'Oat Milk', score: 82 },
+                    { name: 'Soy Milk', score: 80 },
+                    { name: 'Coconut Milk', score: 78 }
+                ],
+                pros: ['Low calorie', 'Lactose free', 'Fortified with calcium', 'Vegan'],
+                cons: ['Low protein', 'May contain additives', 'Environmental concerns']
+            },
+            'cereal-honey-nut': {
+                name: 'Cereal Honey Nut',
+                score: 8,
+                category: 'Breakfast',
+                image: 'https://picsum.photos/seed/honey-nut-cereal-box/400/300',
+                description: 'Sweetened cereal with honey and nuts',
+                ingredients: ['Whole grain corn', 'Sugar', 'Corn syrup', 'Honey', 'Peanuts', 'Almonds', 'Salt', 'Natural flavors', 'BHT for freshness'],
+                nutrition: {
+                    calories: 370,
+                    sugar: 20,
+                    fat: 5,
+                    sodium: 210,
+                    protein: 6
+                },
+                additives: ['E321', 'E322'],
+                alternatives: [
+                    { name: 'Organic Oatmeal', score: 92 },
+                    { name: 'Muesli', score: 85 },
+                    { name: 'Whole Grain Cereal', score: 75 }
+                ],
+                pros: ['Contains nuts', 'Some fiber', 'Fortified with vitamins'],
+                cons: ['Very high sugar', 'Processed ingredients', 'Contains preservatives']
+            },
+            'soda-drink': {
+                name: 'Soda Drink',
+                score: 5,
+                category: 'Beverages',
+                image: 'https://picsum.photos/seed/carbonated-soda-drink/400/300',
+                description: 'Carbonated soft drink with artificial sweeteners',
+                ingredients: ['Carbonated water', 'High fructose corn syrup', 'Caramel color', 'Phosphoric acid', 'Natural flavors', 'Caffeine'],
+                nutrition: {
+                    calories: 150,
+                    sugar: 39,
+                    fat: 0,
+                    sodium: 35,
+                    protein: 0
+                },
+                additives: ['E150d', 'E338'],
+                alternatives: [
+                    { name: 'Sparkling Water', score: 100 },
+                    { name: 'Green Tea', score: 92 },
+                    { name: 'Kombucha', score: 78 }
+                ],
+                pros: ['Refreshing taste', 'Widely available'],
+                cons: ['Very high sugar', 'Empty calories', 'Artificial additives', 'No nutritional value']
+            },
+            'whole-grain-bread': {
+                name: 'Whole Grain Bread',
+                score: 75,
+                category: 'Bakery',
+                image: 'https://picsum.photos/seed/whole-grain-bread-healthy/400/300',
+                description: '100% whole grain bread with seeds',
+                ingredients: ['Whole wheat flour', 'Water', 'Seeds', 'Salt', 'Yeast'],
+                nutrition: {
+                    calories: 247,
+                    sugar: 5,
+                    fat: 3,
+                    sodium: 530,
+                    protein: 13
+                },
+                additives: [],
+                alternatives: [
+                    { name: 'Sourdough Bread', score: 80 },
+                    { name: 'Rye Bread', score: 78 },
+                    { name: 'Sprouted Grain Bread', score: 85 }
+                ],
+                pros: ['High fiber', 'Whole grains', 'No added sugar', 'Good protein content'],
+                cons: ['Higher sodium', 'May contain gluten', 'Calorie dense']
+            }
+        };
+
+        // User authentication state
+        let currentUser = null;
+        let rememberMe = false;
+
+        // Check if user is logged in on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            const remember = localStorage.getItem('rememberMe');
+            
+            if (savedUser && remember === 'true') {
+                currentUser = JSON.parse(savedUser);
+                updateUserInterface();
+            }
+        });
+
+        // Functions
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showBarcodeInput() {
+            const input = document.getElementById('barcodeInput');
+            input.classList.toggle('hidden');
+            if (!input.classList.contains('hidden')) {
+                document.getElementById('barcodeField').focus();
+            }
+        }
+
+        function scanBarcode() {
+            const barcode = document.getElementById('barcodeField').value;
+            if (barcode) {
+                // Simulate barcode lookup
+                setTimeout(() => {
+                    const randomProduct = Object.keys(products)[Math.floor(Math.random() * Object.keys(products).length)];
+                    showProductDetails(randomProduct);
+                }, 1000);
+            }
+        }
+
+        function showProductDetails(productId) {
+            const product = products[productId];
+            if (!product) return;
+
+            const modal = document.getElementById('productModal');
+            const content = document.getElementById('modalContent');
+            
+            const scoreClass = product.score >= 80 ? 'score-excellent' : 
+                              product.score >= 60 ? 'score-good' : 
+                              product.score >= 40 ? 'score-moderate' : 'score-poor';
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start mb-6">
+                    <h2 class="text-3xl font-bold">${product.name}</h2>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-64 object-cover rounded-lg mb-6">
+                        
+                        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                            <h3 class="text-xl font-semibold mb-4">Health Score</h3>
+                            <div class="flex items-center justify-center mb-4">
+                                <div class="${scoreClass} text-white w-32 h-32 rounded-full flex items-center justify-center text-3xl font-bold">
+                                    ${product.score}/100
+                                </div>
+                            </div>
+                            <p class="text-center text-gray-600">
+                                ${product.score >= 80 ? 'Excellent choice!' : 
+                                  product.score >= 60 ? 'Good option' : 
+                                  product.score >= 40 ? 'Moderate health impact' : 'Poor nutritional value'}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold mb-3">Nutritional Information (per 100g)</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-purple-50 rounded-lg p-4">
+                                    <p class="text-gray-600 text-sm">Calories</p>
+                                    <p class="text-2xl font-bold text-purple-600">${product.nutrition.calories}</p>
+                                </div>
+                                <div class="bg-purple-50 rounded-lg p-4">
+                                    <p class="text-gray-600 text-sm">Sugar</p>
+                                    <p class="text-2xl font-bold text-purple-600">${product.nutrition.sugar}g</p>
+                                </div>
+                                <div class="bg-purple-50 rounded-lg p-4">
+                                    <p class="text-gray-600 text-sm">Fat</p>
+                                    <p class="text-2xl font-bold text-purple-600">${product.nutrition.fat}g</p>
+                                </div>
+                                <div class="bg-purple-50 rounded-lg p-4">
+                                    <p class="text-gray-600 text-sm">Protein</p>
+                                    <p class="text-2xl font-bold text-purple-600">${product.nutrition.protein}g</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold mb-3">Ingredients</h3>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <p class="text-gray-700">${product.ingredients.join(', ')}</p>
+                            </div>
+                        </div>
+
+                        ${product.additives.length > 0 ? `
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold mb-3">Additives</h3>
+                            <div class="bg-red-50 rounded-lg p-4">
+                                <p class="text-red-700">${product.additives.join(', ')}</p>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold mb-3">Pros & Cons</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <h4 class="font-medium text-green-600 mb-2">Pros</h4>
+                                    <ul class="space-y-1">
+                                        ${product.pros.map(pro => `<li class="text-sm text-gray-600">• ${pro}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-red-600 mb-2">Cons</h4>
+                                    <ul class="space-y-1">
+                                        ${product.cons.map(con => `<li class="text-sm text-gray-600">• ${con}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold mb-3">Better Alternatives</h3>
+                            <div class="space-y-3">
+                                ${product.alternatives.map(alt => `
+                                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3 cursor-pointer hover:bg-gray-100 transition" onclick="showProductDetails('${alt.name.toLowerCase().replace(' ', '-').replace('.', '')}')">
+                                        <span class="font-medium">${alt.name}</span>
+                                        <div class="score-good text-white px-3 py-1 rounded-full text-sm font-medium">
+                                            ${alt.score}/100
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        // Login Functions
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function showSignup() {
+            closeLoginModal();
+            document.getElementById('signupModal').classList.remove('hidden');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').classList.add('hidden');
+        }
+
+        function showLogin() {
+            closeSignupModal();
+            closeForgotPasswordModal();
+            openLoginModal();
+        }
+
+        function showForgotPassword() {
+            closeLoginModal();
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.add('hidden');
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageContainer = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            messageDiv.className = `${bgColor} text-white px-6 py-4 rounded-lg shadow-lg mb-4 flex items-center fade-in`;
+            messageDiv.innerHTML = `
+                <i class="fas ${icon} mr-3"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            messageContainer.appendChild(messageDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        function updateUserInterface() {
+            const loginBtn = document.getElementById('loginBtn');
+            const userProfile = document.getElementById('userProfile');
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            
+            if (currentUser) {
+                loginBtn.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                userName.textContent = currentUser.name;
+                userAvatar.src = currentUser.avatar;
+            } else {
+                loginBtn.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+            }
+        }
+
+        function login(email, password, remember) {
+            // Simulate login validation
+            if (email && password) {
+                // In a real app, this would be an API call
+                const userData = {
+                    id: 1,
+                    name: email.split('@')[0],
+                    email: email,
+                    avatar: `https://picsum.photos/seed/${email}/40/40`
+                };
+                
+                currentUser = userData;
+                rememberMe = remember;
+                
+                if (remember) {
+                    localStorage.setItem('currentUser', JSON.stringify(userData));
+                    localStorage.setItem('rememberMe', 'true');
+                } else {
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('rememberMe');
+                }
+                
+                updateUserInterface();
+                closeLoginModal();
+                showMessage('Login successful! Welcome back, ' + userData.name + '!', 'success');
+            } else {
+                showMessage('Please enter your email and password', 'error');
+            }
+        }
+
+        function signup(name, email, password) {
+            // Simulate signup validation
+            if (name && email && password) {
+                // In a real app, this would be an API call
+                const userData = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    avatar: `https://picsum.photos/seed/${email}/40/40`
+                };
+                
+                currentUser = userData;
+                rememberMe = false;
+                
+                updateUserInterface();
+                closeSignupModal();
+                showMessage('Account created successfully! Welcome to Yuka, ' + name + '!', 'success');
+            } else {
+                showMessage('Please fill in all fields', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            rememberMe = false;
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('rememberMe');
+            updateUserInterface();
+            showMessage('You have been logged out successfully', 'success');
+        }
+
+        function forgotPassword(email) {
+            // Simulate forgot password
+            if (email) {
+                closeForgotPasswordModal();
+                showMessage('Password reset link sent to ' + email, 'success');
+            } else {
+                showMessage('Please enter your email address', 'error');
+            }
+        }
+
+        // Form event listeners
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.querySelector('#loginForm input[type="checkbox"]').checked;
+            login(email, password, remember);
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (!document.getElementById('agreeTerms').checked) {
+                showMessage('Please agree to the terms and conditions', 'error');
+                return;
+            }
+            
+            signup(name, email, password);
+        });
+
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            forgotPassword(email);
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('loginModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLoginModal();
+            }
+        });
+
+        document.getElementById('signupModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSignupModal();
+            }
+        });
+
+        document.getElementById('forgotPasswordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeForgotPasswordModal();
+            }
+        });
+
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Add smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    // Close mobile menu if open
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                }
+            });
+        });
+
+        // Handle form submission
+        document.querySelector('.contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Show success message
+            const form = e.target;
+            const button = form.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            
+            button.textContent = 'Message Sent!';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+                form.reset();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
